@@ -3483,13 +3483,11 @@ public class RequestResponseTest {
                 .setName("retention.ms")
                 .setConfigOperation((byte) 0)
                 .setValue("100");
-        IncrementalAlterConfigsRequestData.AlterableConfigCollection alterableConfigs = new IncrementalAlterConfigsRequestData.AlterableConfigCollection();
-        alterableConfigs.add(alterableConfig);
 
         data.resources().add(new AlterConfigsResource()
                 .setResourceName("testtopic")
                 .setResourceType(ResourceType.TOPIC.code())
-                .setConfigs(alterableConfigs));
+                .setConfigs(List.of(alterableConfig)));
         return new IncrementalAlterConfigsRequest.Builder(data).build(version);
     }
 

@@ -33,7 +33,7 @@ import org.apache.kafka.common.errors._
 import org.apache.kafka.common.internals.Topic.GROUP_METADATA_TOPIC_NAME
 import org.apache.kafka.common.message.CreatePartitionsRequestData.CreatePartitionsTopic
 import org.apache.kafka.common.message.CreateTopicsRequestData.{CreatableTopic, CreatableTopicCollection}
-import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterConfigsResource, AlterableConfig, AlterableConfigCollection}
+import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterConfigsResource, AlterableConfig}
 import org.apache.kafka.common.message.JoinGroupRequestData.JoinGroupRequestProtocolCollection
 import org.apache.kafka.common.message.LeaveGroupRequestData.MemberIdentity
 import org.apache.kafka.common.message.ListOffsetsRequestData.{ListOffsetsPartition, ListOffsetsTopic}
@@ -570,11 +570,9 @@ class AuthorizerIntegrationTest extends AbstractAuthorizerIntegrationTest {
     val alterableConfig = new AlterableConfig
     alterableConfig.setName(TopicConfig.MAX_MESSAGE_BYTES_CONFIG).
       setValue("1000000").setConfigOperation(AlterConfigOp.OpType.SET.id())
-    val alterableConfigSet = new AlterableConfigCollection
-    alterableConfigSet.add(alterableConfig)
     data.resources().add(new AlterConfigsResource().
       setResourceName(tp.topic).setResourceType(ConfigResource.Type.TOPIC.id()).
-      setConfigs(alterableConfigSet))
+      setConfigs(util.List.of(alterableConfig)))
     new IncrementalAlterConfigsRequest.Builder(data).build()
   }
 
@@ -582,11 +580,9 @@ class AuthorizerIntegrationTest extends AbstractAuthorizerIntegrationTest {
     val data = new IncrementalAlterConfigsRequestData
     val alterableConfig = new AlterableConfig().setName(GroupConfig.CONSUMER_SESSION_TIMEOUT_MS_CONFIG).
       setValue("50000").setConfigOperation(AlterConfigOp.OpType.SET.id())
-    val alterableConfigSet = new AlterableConfigCollection
-    alterableConfigSet.add(alterableConfig)
     data.resources().add(new AlterConfigsResource().
       setResourceName(group).setResourceType(ConfigResource.Type.GROUP.id()).
-      setConfigs(alterableConfigSet))
+      setConfigs(util.List.of(alterableConfig)))
     new IncrementalAlterConfigsRequest.Builder(data).build()
   }
 
@@ -1275,11 +1271,9 @@ class AuthorizerIntegrationTest extends AbstractAuthorizerIntegrationTest {
     val data = new IncrementalAlterConfigsRequestData
     val alterableConfig = new AlterableConfig().setName("kafka.controller.KafkaController").
       setValue(LogLevelConfig.DEBUG_LOG_LEVEL).setConfigOperation(AlterConfigOp.OpType.DELETE.id())
-    val alterableConfigSet = new AlterableConfigCollection
-    alterableConfigSet.add(alterableConfig)
     data.resources().add(new AlterConfigsResource().
       setResourceName(brokerId.toString).setResourceType(ConfigResource.Type.BROKER_LOGGER.id()).
-      setConfigs(alterableConfigSet))
+      setConfigs(util.List.of(alterableConfig)))
     val request = new IncrementalAlterConfigsRequest.Builder(data).build()
 
     removeAllClientAcls()

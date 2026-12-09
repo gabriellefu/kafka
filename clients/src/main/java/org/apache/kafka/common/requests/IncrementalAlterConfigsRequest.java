@@ -26,7 +26,9 @@ import org.apache.kafka.common.message.IncrementalAlterConfigsResponseData.Alter
 import org.apache.kafka.common.protocol.ApiKeys;
 import org.apache.kafka.common.protocol.Readable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 public class IncrementalAlterConfigsRequest extends AbstractRequest {
@@ -46,8 +48,7 @@ public class IncrementalAlterConfigsRequest extends AbstractRequest {
             this.data = new IncrementalAlterConfigsRequestData()
                             .setValidateOnly(validateOnly);
             for (ConfigResource resource : resources) {
-                IncrementalAlterConfigsRequestData.AlterableConfigCollection alterableConfigSet =
-                    new IncrementalAlterConfigsRequestData.AlterableConfigCollection();
+                List<IncrementalAlterConfigsRequestData.AlterableConfig> alterableConfigSet = new ArrayList<>();
                 for (AlterConfigOp configEntry : configs.get(resource))
                     alterableConfigSet.add(new IncrementalAlterConfigsRequestData.AlterableConfig()
                                                .setName(configEntry.configEntry().name())

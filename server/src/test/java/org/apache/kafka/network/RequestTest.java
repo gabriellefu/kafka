@@ -28,7 +28,6 @@ import org.apache.kafka.common.message.CreateTopicsResponseData;
 import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData;
 import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.AlterConfigsResource;
 import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.AlterableConfig;
-import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.AlterableConfigCollection;
 import org.apache.kafka.common.network.ClientInformation;
 import org.apache.kafka.common.network.ListenerName;
 import org.apache.kafka.common.network.Send;
@@ -66,6 +65,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -229,7 +229,7 @@ public class RequestTest {
         OpType op
     ) {
         IncrementalAlterConfigsRequestData data = new IncrementalAlterConfigsRequestData();
-        AlterableConfigCollection alterableConfigs = new AlterableConfigCollection();
+        List<AlterableConfig> alterableConfigs = new ArrayList<>();
         entries.forEach((name, value) ->
             alterableConfigs.add(new AlterableConfig().setName(name).setValue(value).setConfigOperation(op.id())));
         data.resources().add(new AlterConfigsResource()
@@ -256,8 +256,7 @@ public class RequestTest {
         });
         Request req = request(alterConfigs);
         IncrementalAlterConfigsRequest loggableAlterConfigs = (IncrementalAlterConfigsRequest) req.loggableRequest();
-        AlterableConfigCollection loggedConfig = loggableAlterConfigs.data().resources()
-            .find(resource.type().id(), resource.name()).configs();
+        List<AlterableConfig> loggedConfig = loggableAlterConfigs.data().resources().get(0).configs();
         assertEquals(expectedValues, toMap(loggedConfig));
         String alterConfigsDesc = RequestConvertToJson.requestDesc(
             req.header(), req.requestLog(), req.isForwarded()).toString();
@@ -408,7 +407,7 @@ public class RequestTest {
         return result;
     }
 
-    private Map<String, String> toMap(AlterableConfigCollection config) {
+    private Map<String, String> toMap(List<AlterableConfig> config) {
         Map<String, String> result = new LinkedHashMap<>();
         config.forEach(e -> result.put(e.name(), e.value()));
         return result;

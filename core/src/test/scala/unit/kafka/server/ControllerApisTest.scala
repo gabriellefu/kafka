@@ -35,7 +35,7 @@ import org.apache.kafka.common.message.CreateTopicsRequestData.{CreatableTopic, 
 import org.apache.kafka.common.message.CreateTopicsResponseData.CreatableTopicResult
 import org.apache.kafka.common.message.DeleteTopicsRequestData.DeleteTopicState
 import org.apache.kafka.common.message.DeleteTopicsResponseData.DeletableTopicResult
-import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterConfigsResource, AlterConfigsResourceCollection, AlterableConfig, AlterableConfigCollection}
+import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterConfigsResource, AlterableConfig}
 import org.apache.kafka.common.message.IncrementalAlterConfigsResponseData.AlterConfigsResourceResponse
 import org.apache.kafka.common.message._
 import org.apache.kafka.common.network.{ClientInformation, ListenerName}
@@ -500,36 +500,35 @@ class ControllerApisTest {
   @Test
   def testUnauthorizedHandleIncrementalAlterConfigs(): Unit = {
     val requestData = new IncrementalAlterConfigsRequestData().setResources(
-      new AlterConfigsResourceCollection(
-        util.Arrays.asList(new AlterConfigsResource().
+      util.Arrays.asList(new AlterConfigsResource().
           setResourceName("1").
           setResourceType(ConfigResource.Type.BROKER.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName(CleanerConfig.LOG_CLEANER_BACKOFF_MS_PROP).
             setValue("100000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("foo").
           setResourceType(ConfigResource.Type.TOPIC.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName(TopicConfig.FLUSH_MS_CONFIG).
             setValue("1000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("sub").
           setResourceType(ConfigResource.Type.CLIENT_METRICS.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("interval.ms").
             setValue("100000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("group-foo").
           setResourceType(ConfigResource.Type.GROUP.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("consumer.session.timeout.ms").
             setValue("50000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id()))))
-        )))
+            setConfigOperation(AlterConfigOp.OpType.SET.id())))
+        ))
     val request = buildRequest(new IncrementalAlterConfigsRequest.Builder(requestData).build(0))
     controllerApis = createControllerApis(Some(createDenyAllAuthorizer()),
       new MockController.Builder().build())
@@ -570,11 +569,11 @@ class ControllerApisTest {
     val invalidResource = new ConfigResource(ConfigResource.Type.TOPIC, "invalid")
     val validResource = new ConfigResource(ConfigResource.Type.TOPIC, "valid")
     val requestData = new IncrementalAlterConfigsRequestData().setResources(
-      new AlterConfigsResourceCollection(util.Arrays.asList(
+      new util.ArrayList(util.Arrays.asList(
         new AlterConfigsResource().
           setResourceName(invalidResource.name()).
           setResourceType(invalidResource.`type`().id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(
+          setConfigs(util.Arrays.asList(
             new AlterableConfig().
               setName(TopicConfig.FLUSH_MS_CONFIG).
               setValue("1000").
@@ -590,14 +589,14 @@ class ControllerApisTest {
             new AlterableConfig().
               setName(TopicConfig.FLUSH_MS_CONFIG).
               setValue("4000").
-              setConfigOperation(126.toByte)))),
+              setConfigOperation(126.toByte))),
         new AlterConfigsResource().
           setResourceName(validResource.name()).
           setResourceType(validResource.`type`().id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName(TopicConfig.FLUSH_MS_CONFIG).
             setValue("1000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))))))
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))))))
     requestData.resources().add(requestData.resources().asScala.last.duplicate().setResourceName(invalidResource.name()))
     val request = buildRequest(new IncrementalAlterConfigsRequest.Builder(requestData).build(0))
     val controller = spy(new MockController.Builder().build())
@@ -635,85 +634,85 @@ class ControllerApisTest {
   @ValueSource(booleans = Array(false, true))
   def testInvalidIncrementalAlterConfigsResources(denyAllAuthorizer: Boolean): Unit = {
     val requestData = new IncrementalAlterConfigsRequestData().setResources(
-      new AlterConfigsResourceCollection(util.Arrays.asList(
+      util.Arrays.asList(
         new AlterConfigsResource().
           setResourceName("1").
           setResourceType(ConfigResource.Type.BROKER_LOGGER.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("kafka.server.ControllerApisTest").
             setValue("DEBUG").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("3").
           setResourceType(ConfigResource.Type.BROKER.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName(CleanerConfig.LOG_CLEANER_BACKOFF_MS_PROP).
             setValue("100000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("3").
           setResourceType(ConfigResource.Type.BROKER.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName(CleanerConfig.LOG_CLEANER_BACKOFF_MS_PROP).
             setValue("100000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("foo").
           setResourceType(124.toByte).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("foo").
             setValue("bar").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("mirror").
           setResourceType(ConfigResource.Type.CLUSTER_MIRROR.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("foo").
             setValue("bar").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("sub").
           setResourceType(ConfigResource.Type.CLIENT_METRICS.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("interval.ms").
             setValue("1").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("sub1").
           setResourceType(ConfigResource.Type.CLIENT_METRICS.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("interval.ms").
             setValue("1").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("sub1").
           setResourceType(ConfigResource.Type.CLIENT_METRICS.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("interval.ms").
             setValue("1").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("group-foo").
           setResourceType(ConfigResource.Type.GROUP.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("consumer.session.timeout.ms").
             setValue("50000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("group-foo1").
           setResourceType(ConfigResource.Type.GROUP.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("consumer.session.timeout.ms").
             setValue("50000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id())))),
+            setConfigOperation(AlterConfigOp.OpType.SET.id()))),
         new AlterConfigsResource().
           setResourceName("group-foo1").
           setResourceType(ConfigResource.Type.GROUP.id()).
-          setConfigs(new AlterableConfigCollection(util.Arrays.asList(new AlterableConfig().
+          setConfigs(util.Arrays.asList(new AlterableConfig().
             setName("consumer.session.timeout.ms").
             setValue("50000").
-            setConfigOperation(AlterConfigOp.OpType.SET.id()))))
-        )))
+            setConfigOperation(AlterConfigOp.OpType.SET.id())))
+        ))
     val request = buildRequest(new IncrementalAlterConfigsRequest.Builder(requestData).build(0))
     val authorizer = if (denyAllAuthorizer) {
       Some(createDenyAllAuthorizer())

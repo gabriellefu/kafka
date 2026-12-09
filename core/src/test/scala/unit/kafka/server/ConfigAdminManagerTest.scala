@@ -33,9 +33,7 @@ import org.apache.kafka.common.message.AlterConfigsRequestData.{AlterableConfigC
 import org.apache.kafka.common.message.AlterConfigsResponseData.{AlterConfigsResourceResponse => LAlterConfigsResourceResponse}
 import org.apache.kafka.common.message.AlterConfigsRequestData.{AlterableConfig => LAlterableConfig}
 import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterConfigsResource => IAlterConfigsResource}
-import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterConfigsResourceCollection => IAlterConfigsResourceCollection}
 import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterableConfig => IAlterableConfig}
-import org.apache.kafka.common.message.IncrementalAlterConfigsRequestData.{AlterableConfigCollection => IAlterableConfigCollection}
 import org.apache.kafka.common.message.IncrementalAlterConfigsResponseData.{AlterConfigsResourceResponse => IAlterConfigsResourceResponse}
 import org.apache.kafka.common.protocol.Errors
 import org.apache.kafka.common.protocol.Errors.{INVALID_REQUEST, NONE}
@@ -56,18 +54,18 @@ class ConfigAdminManagerTest {
   def broker0Incremental(): IAlterConfigsResource = new IAlterConfigsResource().
     setResourceName("0").
     setResourceType(BROKER.id()).
-    setConfigs(new IAlterableConfigCollection(
+    setConfigs(
       util.Arrays.asList(new IAlterableConfig().setName("foo").
         setValue("bar").
-        setConfigOperation(OpType.SET.id()))))
+        setConfigOperation(OpType.SET.id())))
 
   def topicAIncremental(): IAlterConfigsResource = new IAlterConfigsResource().
     setResourceName("a").
     setResourceType(TOPIC.id()).
-    setConfigs(new IAlterableConfigCollection(
+    setConfigs(
       util.Arrays.asList(new IAlterableConfig().setName("foo").
         setValue("bar").
-        setConfigOperation(OpType.SET.id()))))
+        setConfigOperation(OpType.SET.id())))
 
   def broker0Legacy(): LAlterConfigsResource = new LAlterConfigsResource().
     setResourceName("0").
@@ -90,18 +88,18 @@ class ConfigAdminManagerTest {
     val broker0 = broker0Incremental()
     val topicA = topicAIncremental()
     val request = new IncrementalAlterConfigsRequestData().setValidateOnly(true).
-      setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-        broker0, topicA)))
+      setResources(util.Arrays.asList(
+        broker0, topicA))
     val processed1 = new util.IdentityHashMap[IAlterConfigsResource, ApiError]()
     processed1.put(broker0, ApiError.NONE)
     assertEquals(new IncrementalAlterConfigsRequestData().setValidateOnly(true).
-      setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-        topicA.duplicate()))),
+      setResources(util.Arrays.asList(
+        topicA.duplicate())),
         ConfigAdminManager.copyWithoutPreprocessed(request, processed1))
     val processed2 = new util.IdentityHashMap[IAlterConfigsResource, ApiError]()
     assertEquals(new IncrementalAlterConfigsRequestData().setValidateOnly(true).
-      setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-        broker0.duplicate(), topicA.duplicate()))),
+      setResources(util.Arrays.asList(
+        broker0.duplicate(), topicA.duplicate())),
       ConfigAdminManager.copyWithoutPreprocessed(request, processed2))
     val processed3 = new util.IdentityHashMap[IAlterConfigsResource, ApiError]()
     processed3.put(broker0, ApiError.NONE)
@@ -140,8 +138,8 @@ class ConfigAdminManagerTest {
     val broker0 = broker0Incremental()
     val topicA = topicAIncremental()
     val original = new IncrementalAlterConfigsRequestData().
-      setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-        broker0, topicA)))
+      setResources(util.Arrays.asList(
+        broker0, topicA))
     val preprocessed1 = new util.IdentityHashMap[IAlterConfigsResource, ApiError]()
     preprocessed1.put(broker0, invalidRequestError)
     val persistentResponses1 = new IncrementalAlterConfigsResponseData().setResponses(
@@ -261,18 +259,18 @@ class ConfigAdminManagerTest {
   def brokerLogger1Incremental(): IAlterConfigsResource = new IAlterConfigsResource().
     setResourceName("1").
     setResourceType(BROKER_LOGGER.id).
-    setConfigs(new IAlterableConfigCollection(
+    setConfigs(
       util.Arrays.asList(new IAlterableConfig().setName(logger.getName).
         setValue("INFO").
-        setConfigOperation(OpType.SET.id()))))
+        setConfigOperation(OpType.SET.id())))
 
   def brokerLogger2Incremental(): IAlterConfigsResource = new IAlterConfigsResource().
     setResourceName("2").
     setResourceType(BROKER_LOGGER.id).
-    setConfigs(new IAlterableConfigCollection(
+    setConfigs(
       util.Arrays.asList(new IAlterableConfig().setName(logger.getName).
         setValue(null).
-        setConfigOperation(OpType.SET.id()))))
+        setConfigOperation(OpType.SET.id())))
 
   @Test
   def testPreprocessIncrementalWithUnauthorizedBrokerLoggerChanges(): Unit = {
@@ -281,8 +279,8 @@ class ConfigAdminManagerTest {
     assertEquals(Collections.singletonMap(brokerLogger1,
         new ApiError(Errors.CLUSTER_AUTHORIZATION_FAILED, null)),
       manager.preprocess(new IncrementalAlterConfigsRequestData().
-        setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-          brokerLogger1))),
+        setResources(util.Arrays.asList(
+          brokerLogger1)),
           (_, _) => false))
   }
 
@@ -293,8 +291,8 @@ class ConfigAdminManagerTest {
     assertEquals(Collections.singletonMap(brokerLogger2,
       new ApiError(INVALID_REQUEST, s"Null value not supported for : ${logger.getName}")),
       manager.preprocess(new IncrementalAlterConfigsRequestData().
-        setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-          brokerLogger2))),
+        setResources(util.Arrays.asList(
+          brokerLogger2)),
         (_, _) => true))
   }
 
@@ -305,8 +303,8 @@ class ConfigAdminManagerTest {
     assertEquals(Collections.singletonMap(brokerLogger1,
       new ApiError(Errors.NONE, null)),
       manager.preprocess(new IncrementalAlterConfigsRequestData().
-        setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-          brokerLogger1))),
+        setResources(util.Arrays.asList(
+          brokerLogger1)),
         (_, _) => true))
   }
 
@@ -316,8 +314,8 @@ class ConfigAdminManagerTest {
     val brokerLogger1a = brokerLogger1Incremental()
     val brokerLogger1b = brokerLogger1Incremental()
     val output = manager.preprocess(new IncrementalAlterConfigsRequestData().
-        setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-          brokerLogger1a, brokerLogger1b))),
+        setResources(util.Arrays.asList(
+          brokerLogger1a, brokerLogger1b)),
         (_, _) => true)
     assertEquals(2, output.size())
     Seq(brokerLogger1a, brokerLogger1b).foreach(r =>
@@ -381,10 +379,10 @@ class ConfigAdminManagerTest {
   def unknownIncremental(): IAlterConfigsResource = new IAlterConfigsResource().
     setResourceName("unknown").
     setResourceType(UNKNOWN.id).
-    setConfigs(new IAlterableConfigCollection(
+    setConfigs(
       util.Arrays.asList(new IAlterableConfig().setName("foo").
         setValue("bar").
-        setConfigOperation(OpType.SET.id()))))
+        setConfigOperation(OpType.SET.id())))
 
   def unknownLegacy(): LAlterConfigsResource = new LAlterConfigsResource().
     setResourceName("unknown").
@@ -400,8 +398,8 @@ class ConfigAdminManagerTest {
     assertEquals(Collections.singletonMap(unknown,
       new ApiError(INVALID_REQUEST, "Unknown resource type 0")),
         manager.preprocess(new IncrementalAlterConfigsRequestData().
-        setResources(new IAlterConfigsResourceCollection(util.Arrays.asList(
-          unknown))),
+        setResources(util.Arrays.asList(
+          unknown)),
         (_, _) => false))
   }
 
